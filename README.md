@@ -17,11 +17,11 @@ thrust on a sub-level.
 - **方块**：`FACING` 六向 = 推力方向；Create 扳手转向；潜行扳手收回保留 NBT；
   `ACTIVE` 亮 = 图上正给比例；红石邻接信号 = 启停门。
 - **最大推力**：右键开图后，侧栏「方块」板块里的「最大推力」页（CSC 公开 API 的
-  方块设置页）用滑块设 0–25 N；推力的实际上限 = 该值 × 比例，随 BE NBT 存读、服务端
+  方块设置页）用滑块设 0–500 N；推力的实际上限 = 该值 × 比例，随 BE NBT 存读、服务端
   权威、客户端滑块乐观回显。旧档没有该键时按满推力读入。
 
 - **Max thrust**: after opening the graph, the "Max thrust" page in the sidebar Block
-  section (CSC's public Block-settings API) sets 0–25 N with a slider; the effective
+  section (CSC's public Block-settings API) sets 0–500 N with a slider; the effective
   ceiling is that value × the push ratio. It rides the BE NBT, is server-authoritative,
   and the client slider echoes optimistically; old saves without the key read full thrust.
 
@@ -62,8 +62,8 @@ Sable 用 `libs/` 四件套，CSC 按兄弟目录 `build/libs` 产物编译。
 1. 创造栏拿「电推」放置，Create 扳手转向到推力方向。
 2. 蓝图计算机开图 → CUSTOM「推进比例」节点 → `pos` 填电推坐标 → `CONST` 比例连入
    `ratio` → 电推 `ACTIVE` 亮起。
-3. 右键电推开图 → 侧栏「方块」→「最大推力」页：滑块拉到 10 N，回到图里给满比例，
-   观察推力约为 25 N 档位的 40%（调 0 则完全不出力）。
+3. 右键电推开图 → 侧栏「方块」→「最大推力」页：滑块拉到 200 N，回到图里给满比例，
+   观察推力约为 500 N 档位的 40%（调 0 则完全不出力）。
 4. 用 Sable 装配把电推装进子级，图内给比例，观察子级受推。
 
 ## 内容侧模组 / Content-side mods
@@ -80,8 +80,8 @@ never declared as dependencies, jars never committed. See
 ## 原型边界 / Prototype boundaries
 
 只对 Sable 子级生效；无供电模型；占位贴图；控制面仅蓝图机宿主（自定义节点现行
-准入名单）。推进比例 ∈ [0,1] 线性缩放推力（满比例 25.0 N，常量可调）。
+准入名单）。推进比例 ∈ [0,1] 线性缩放推力（满比例 500.0 N，常量可调）。
 
 Acts inside Sable sub-levels only; no power model; placeholder textures; the blueprint host
 is the only control plane (the custom-node roster's current enrolment). The push ratio lives
-in [0, 1] and scales thrust linearly (25.0 N at full ratio, a tunable constant).
+in [0, 1] and scales thrust linearly (500.0 N at full ratio, a tunable constant).

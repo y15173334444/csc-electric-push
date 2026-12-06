@@ -56,8 +56,11 @@ import org.joml.Vector3d;
 public class ElectricPushBlockEntity extends BlockEntity
     implements BlockEntitySubLevelActor {
 
-    /** 满比例推力（牛顿）：原型常量，可调。Full-ratio thrust in newtons: a tunable prototype constant. */
-    public static final double MAX_THRUST = 25.0;
+    /** 满比例推力（牛顿）：原型常量，可调。25 N 推不动几块方块的装配，用户口径
+     *  2026-12-06 上调到 500 N。Full-ratio thrust in newtons: a tunable prototype constant.
+     *  25 N could not move a few-block assembly; raised to 500 N per the user's
+     *  2026-12-06 ruling. */
+    public static final double MAX_THRUST = 500.0;
 
     /** 专属力组「电推推力」：Sable 力 overlay 里独立归因。自建实例而非
      * {@code ForceGroups.PROPULSION}——后者是 Veil 的 {@code RegistryObject} 类型，
