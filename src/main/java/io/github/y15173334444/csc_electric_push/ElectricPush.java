@@ -59,16 +59,17 @@ public final class ElectricPush {
             .build());
 
     public ElectricPush(IEventBus modEventBus) {
-        // API 版本门：兼容性按 API 自己的版本号判别（ApiVersion 单源，与模组版本解耦）。
-        // 宿主套件面在公开发布前同属 0.1.0 experimental（主仓 2026-12-06 口径：发布前
-        // 不累计升版）；本门随之下调到 0.1.0。
-        // The API version gate: compatibility is indexed by the API's own version
-        // (ApiVersion is the single source, decoupled from the mod version). The host-suite
-        // surface shares 0.1.0 experimental before the first public release (the main repo's
-        // 2026-12-06 rule: no pre-release bumps), so this gate moves down to 0.1.0.
-        if (!ApiVersion.CURRENT.isAtLeast(0, 1, 0)) {
+        // API 版本门：兼容区间 [0.1.0, 0.2.0)——0.x 的 y 升级即破坏性变更，本附属只认
+        // 0.1.x 面；与模组版本区间无关（D9：ApiVersion 单源、与模组版本解耦）。
+        // The API version gate: the compatibility range is [0.1.0, 0.2.0) — under 0.x a
+        // minor bump is breaking, so this addon accepts the 0.1.x face only; unrelated to
+        // the mod-version range (D9: ApiVersion is the single source, decoupled from the
+        // mod version).
+        ApiVersion api = ApiVersion.CURRENT;
+        if (api.compareTo(new ApiVersion(0, 1, 0)) < 0
+            || api.compareTo(new ApiVersion(0, 2, 0)) >= 0) {
             throw new IllegalStateException(
-                "CSC API 0.1.0 or newer is required, found " + ApiVersion.CURRENT);
+                "CSC API [0.1.0, 0.2.0) is required, found " + api);
         }
 
         BLOCKS.register(modEventBus);
