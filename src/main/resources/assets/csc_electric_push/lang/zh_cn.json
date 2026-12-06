@@ -2,5 +2,6 @@
   "block.csc_electric_push.electric_push": "电推",
   "itemGroup.csc_electric_push": "CSC 电推",
   "container.csc_electric_push.electric_push": "电推",
-  "force.csc_electric_push.thrust": "电推推力"
+  "force.csc_electric_push.thrust": "电推推力",
+  "gui.csc_electric_push.max_thrust": "最大推力"
 }

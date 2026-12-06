@@ -28,10 +28,12 @@ ${mod_description}
     [[mods.dependencies]]
     modId = "create_schematic_compute"
     # 兼容性按 API 自己的版本号判别（api 包 ApiVersion.CURRENT，与模组版本解耦）：本附属
-    # 使用宿主套件面（API 0.2.0）并在 init 期守门；模组区间只表达最低发行线，不推断 API 兼容性。
+    # 使用宿主套件面（发布前同属 API 0.1.0 experimental）并在 init 期守门；模组区间只表达
+    # 最低发行线，不推断 API 兼容性。
     # Compatibility is indexed by the API's own version (api.ApiVersion.CURRENT, decoupled
-    # from the mod version): the addon uses the host-suite surface (API 0.2.0) and gates in
-    # init; the mod range only states the minimum release line, never API compatibility.
+    # from the mod version): the addon uses the host-suite surface (API 0.1.0 experimental
+    # before the first public release) and gates in init; the mod range only states the
+    # minimum release line, never API compatibility.
     versionRange = "${csc_version_range}"
     ordering = "AFTER"
     side = "BOTH"

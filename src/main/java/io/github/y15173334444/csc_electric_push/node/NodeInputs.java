@@ -44,4 +44,14 @@ public final class NodeInputs {
         if (!Float.isFinite(raw)) return 0f;
         return Math.min(1f, Math.max(0f, raw));
     }
+
+    /** 最大推力钳制到 [0,max]；NaN/无穷或 max ≤ 0 → 0。Clamps the max thrust to [0,max];
+     *  NaN/infinity or max ≤ 0 → 0.
+     *  @param raw 期望值 / the desired value
+     *  @param max 硬件上限（牛顿）/ the hardware ceiling (newtons)
+     *  @return 钳制后的推力 / the clamped thrust */
+    public static float clampThrust(float raw, float max) {
+        if (!Float.isFinite(raw) || max <= 0f) return 0f;
+        return Math.min(max, Math.max(0f, raw));
+    }
 }

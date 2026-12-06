@@ -16,6 +16,14 @@ thrust on a sub-level.
   「电推推力」力组排队点力（方块中心、朝向 × 满推力 × 比例 × timeStep，帧率无关）。
 - **方块**：`FACING` 六向 = 推力方向；Create 扳手转向；潜行扳手收回保留 NBT；
   `ACTIVE` 亮 = 图上正给比例；红石邻接信号 = 启停门。
+- **最大推力**：右键开图后，侧栏「方块」板块里的「最大推力」页（CSC 公开 API 的
+  方块设置页）用滑块设 0–25 N；推力的实际上限 = 该值 × 比例，随 BE NBT 存读、服务端
+  权威、客户端滑块乐观回显。旧档没有该键时按满推力读入。
+
+- **Max thrust**: after opening the graph, the "Max thrust" page in the sidebar Block
+  section (CSC's public Block-settings API) sets 0–25 N with a slider; the effective
+  ceiling is that value × the push ratio. It rides the BE NBT, is server-authoritative,
+  and the client slider echoes optimistically; old saves without the key read full thrust.
 
 Design note (mechanism level): [docs/electric-push-design.md](docs/electric-push-design.md).
 
@@ -29,7 +37,8 @@ Design note (mechanism level): [docs/electric-push-design.md](docs/electric-push
 ## 依赖 / Dependencies
 
 全部强制 / all mandatory: `create_schematic_compute` `[1.3.0,)`（模组区间只表达最低发行线；
-API 兼容性按 `ApiVersion` 判别——本附属用宿主套件面 = API 0.2.0，init 期守门）、
+API 兼容性按 `ApiVersion` 判别——本附属用宿主套件面，发布前同属 API 0.1.0 experimental，
+init 期守门）、
 `create` `[6.0.10,)`、`sable` `[1.2.2, 2.1)`。编译接线复用主仓形态：Create 走 Modrinth Maven，
 Sable 用 `libs/` 四件套，CSC 按兄弟目录 `build/libs` 产物编译。
 
@@ -41,6 +50,8 @@ Sable 用 `libs/` 四件套，CSC 按兄弟目录 `build/libs` 产物编译。
 
 # 2. 构建本模组（编译 + 单测）
 ./gradlew build
+#    对别处的 CSC 产物编译（例如隔离 worktree）：
+#    ./gradlew build -PcscJar=../csc-addon-node-api/build/libs/create-schematic-compute-1.3.0.jar
 
 # 3. 开发客户端（--no-daemon 必带：daemon 会在字体初始化崩）
 ./gradlew runClient --no-daemon
@@ -51,7 +62,9 @@ Sable 用 `libs/` 四件套，CSC 按兄弟目录 `build/libs` 产物编译。
 1. 创造栏拿「电推」放置，Create 扳手转向到推力方向。
 2. 蓝图计算机开图 → CUSTOM「推进比例」节点 → `pos` 填电推坐标 → `CONST` 比例连入
    `ratio` → 电推 `ACTIVE` 亮起。
-3. 用 Sable 装配把电推装进子级，图内给比例，观察子级受推。
+3. 右键电推开图 → 侧栏「方块」→「最大推力」页：滑块拉到 10 N，回到图里给满比例，
+   观察推力约为 25 N 档位的 40%（调 0 则完全不出力）。
+4. 用 Sable 装配把电推装进子级，图内给比例，观察子级受推。
 
 ## 内容侧模组 / Content-side mods
 

@@ -68,7 +68,8 @@ repositories {
 // Compile against the CSC jar the main repo builds (the sibling build/libs output, with
 // the same existence check as tools/example-addon). If it is missing, run
 // ../../create-schematic-compute/gradlew jar in the main repo first.
-def cscJar = file("../create-schematic-compute/build/libs/create-schematic-compute-${csc_version}.jar")
+def cscJar = file(project.findProperty('cscJar')
+    ?: "../create-schematic-compute/build/libs/create-schematic-compute-${csc_version}.jar")
 if (!cscJar.exists()) {
     throw new GradleException(
         "Create: Schematic Compute jar not found: ${cscJar}\n" +

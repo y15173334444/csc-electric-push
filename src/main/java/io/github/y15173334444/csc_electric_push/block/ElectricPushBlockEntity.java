@@ -71,6 +71,13 @@ public class ElectricPushBlockEntity extends BlockEntity
 
     private float pushRatio = 0f;
 
+    /** 最大推力（牛顿，[0, MAX_THRUST]）：侧栏「方块」设置页可调；推力的实际上限 =
+     *  本值 × 推进比例。默认满推力。旧档无本键时按满推力读入（不让旧设备变哑）。
+     *  The max thrust (newtons, [0, MAX_THRUST]): tunable from the sidebar Block settings
+     *  page; the actual ceiling is this value × the push ratio. Defaults to full thrust;
+     *  old saves without the key read as full thrust (never silencing an existing device). */
+    private float maxThrust = (float) MAX_THRUST;
+
     /** 宿主套件引擎柄：bind 即键声明（幂等，键属宿主类型）；实例专属状态住 CSC 侧
      * 适配器登记表（按 BE 实例分键）。tick/生命周期/NBT 各一行转发进柄。
      * The suite engine handle: bind declares the key (idempotent - keys belong to the
@@ -134,9 +141,28 @@ public class ElectricPushBlockEntity extends BlockEntity
         }
     }
 
+    public float getMaxThrust() {
+        return maxThrust;
+    }
+
+    /** 设置页写入口（客户端乐观写 + 服务端权威落地）：钳制到 [0, MAX_THRUST]；
+     *  服务端侧随 setChanged + 方块更新包把新值同步回客户端。
+     *  The settings-page write (optimistic on the client, authoritative on the server):
+     *  clamps to [0, MAX_THRUST]; the server side syncs the new value back through
+     *  setChanged plus a block update. */
+    public void setMaxThrust(float raw) {
+        float next = NodeInputs.clampThrust(raw, (float) MAX_THRUST);
+        if (next == maxThrust) return;
+        maxThrust = next;
+        setChanged();
+        Level level = getLevel();
+        if (level != null && !level.isClientSide)
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
     @Override
     public void sable$physicsTick(ServerSubLevel subLevel, RigidBodyHandle handle, double timeStep) {
-        if (pushRatio <= 0f) return;
+        if (pushRatio <= 0f || maxThrust <= 0f) return;
         // 红石=启停门（兜底控制通道）/ redstone is the enable gate (fallback control channel)
         Level level = getLevel();
         if (level != null && level.hasNeighborSignal(worldPosition)) return;
@@ -148,7 +174,7 @@ public class ElectricPushBlockEntity extends BlockEntity
         // 2026-11-21: pushing along FACING shoved the craft toward the nozzle face.
         Direction facing = getBlockState().getValue(ElectricPushBlock.FACING);
         Vec3 dir = Vec3.atLowerCornerOf(facing.getOpposite().getNormal());
-        Vector3d impulse = new Vector3d(dir.x, dir.y, dir.z).mul(MAX_THRUST * pushRatio * timeStep);
+        Vector3d impulse = new Vector3d(dir.x, dir.y, dir.z).mul(maxThrust * pushRatio * timeStep);
         QueuedForceGroup forceGroup = subLevel.getOrCreateQueuedForceGroup(THRUST_GROUP);
         forceGroup.applyAndRecordPointForce(JOMLConversion.atCenterOf(worldPosition), impulse);
     }
@@ -202,6 +228,7 @@ public class ElectricPushBlockEntity extends BlockEntity
         super.saveAdditional(tag, registries);
         graph.save(tag, registries, false);
         tag.putFloat("PushRatio", pushRatio);
+        tag.putFloat("MaxThrust", maxThrust);
     }
 
     @Override
@@ -209,5 +236,11 @@ public class ElectricPushBlockEntity extends BlockEntity
         super.loadAdditional(tag, registries);
         graph.load(tag, registries);
         pushRatio = NodeInputs.clampRatio(tag.getFloat("PushRatio"));
+        // 旧档无 MaxThrust：按满推力读入（不是 0——否则老设备一读档就变哑）。
+        // Old saves without MaxThrust read full thrust (not 0 — a legacy device must not
+        // go silent on first load).
+        maxThrust = tag.contains("MaxThrust")
+            ? NodeInputs.clampThrust(tag.getFloat("MaxThrust"), (float) MAX_THRUST)
+            : (float) MAX_THRUST;
     }
 }

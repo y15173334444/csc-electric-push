@@ -60,19 +60,22 @@ public final class ElectricPush {
 
     public ElectricPush(IEventBus modEventBus) {
         // API 版本门：兼容性按 API 自己的版本号判别（ApiVersion 单源，与模组版本解耦）。
-        // 本附属使用宿主套件面（HostGraphs 一族）= API 0.2.0。
+        // 宿主套件面在公开发布前同属 0.1.0 experimental（主仓 2026-12-06 口径：发布前
+        // 不累计升版）；本门随之下调到 0.1.0。
         // The API version gate: compatibility is indexed by the API's own version
-        // (ApiVersion is the single source, decoupled from the mod version). This addon
-        // uses the host-suite surface (the HostGraphs family) = API 0.2.0.
-        if (!ApiVersion.CURRENT.isAtLeast(0, 2, 0)) {
+        // (ApiVersion is the single source, decoupled from the mod version). The host-suite
+        // surface shares 0.1.0 experimental before the first public release (the main repo's
+        // 2026-12-06 rule: no pre-release bumps), so this gate moves down to 0.1.0.
+        if (!ApiVersion.CURRENT.isAtLeast(0, 1, 0)) {
             throw new IllegalStateException(
-                "CSC API 0.2.0 or newer is required, found " + ApiVersion.CURRENT);
+                "CSC API 0.1.0 or newer is required, found " + ApiVersion.CURRENT);
         }
 
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         TABS.register(modEventBus);
+        modEventBus.addListener(ElectricPush::registerPayloads);
 
         // ① 注册自定义节点「推进比例」：schema + 求值行为一次注册。
         // ① Register the custom node "push ratio": schema + behavior in one call.
@@ -86,5 +89,16 @@ public final class ElectricPush {
         // ownership; the self-graph roster rides the self-declared key at BE
         // construction with bind - see ElectricPushBlockEntity).
         CustomNodes.admitToHost(ElectricPushNodes.NODE_ID, CustomNodes.HOST_BLUEPRINT);
+    }
+
+    /** 网络注册：侧栏设置页的最大推力写包（C→S）。/ Payload registration: the sidebar
+     *  settings page's max-thrust write (C→S).
+     *  @param event 注册事件 / the registration event */
+    private static void registerPayloads(
+            net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
+        event.registrar(MOD_ID).playToServer(
+            io.github.y15173334444.csc_electric_push.network.SetMaxThrustPacket.TYPE,
+            io.github.y15173334444.csc_electric_push.network.SetMaxThrustPacket.CODEC,
+            io.github.y15173334444.csc_electric_push.network.SetMaxThrustPacket::handle);
     }
 }

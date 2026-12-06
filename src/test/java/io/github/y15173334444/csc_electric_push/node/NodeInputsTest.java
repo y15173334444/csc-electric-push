@@ -33,8 +33,7 @@ class NodeInputsTest {
     }
 
     @Test
-    void clampRatio_clamps_range_and_sanitizes_non_finite() {
-        assertEquals(0.5f, NodeInputs.clampRatio(0.5f));
+    void clampRatio_clamps_range_and_sanitizes_non_finite() {        assertEquals(0.5f, NodeInputs.clampRatio(0.5f));
         assertEquals(1f, NodeInputs.clampRatio(1f));
         assertEquals(0f, NodeInputs.clampRatio(0f));
         assertEquals(0f, NodeInputs.clampRatio(-0.3f));
@@ -61,5 +60,17 @@ class NodeInputsTest {
         // Garbage text is not "left blank": still fail-closed, never the host.
         assertNull(NodeInputs.resolveTarget("garbage", host));
         assertNull(NodeInputs.resolveTarget("1 2", host));
+    }
+
+    @Test
+    void clampThrust_clamps_range_and_sanitizes_non_finite() {
+        assertEquals(12f, NodeInputs.clampThrust(12f, 25f));
+        assertEquals(0f, NodeInputs.clampThrust(0f, 25f));
+        assertEquals(0f, NodeInputs.clampThrust(-3f, 25f));
+        assertEquals(25f, NodeInputs.clampThrust(40f, 25f));
+        assertEquals(0f, NodeInputs.clampThrust(Float.NaN, 25f));
+        assertEquals(0f, NodeInputs.clampThrust(Float.POSITIVE_INFINITY, 25f));
+        assertEquals(0f, NodeInputs.clampThrust(10f, 0f));
+        assertEquals(0f, NodeInputs.clampThrust(10f, -5f));
     }
 }
